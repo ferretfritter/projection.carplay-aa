@@ -39,10 +39,12 @@ adb logcat -b events -v time -d | grep 1313164544
 
 ## Custom Scaling
 
-On a wide screen the car tells the iPhone the picture is 0.67 of the panel's width, which is the
-1280-wide stream on a 1920-wide panel. Custom Scaling changes that in steps of 10%, from 70% to 130%.
-100% keeps 0.67. A larger percent reports a smaller width, so the picture draws larger. DiPO reads it
-when it starts, for a wired session and a wireless one. The width method is not the wireless branch.
+CarPlay is scaled in the answer to the iPhone's `/info` request (`native/livepatch/screen`, applied to
+`libCarPlayCore.so` by `bin/lp-core` after the core patch). The main display's physical width and height are
+multiplied by 100 / percent, and the display is described as one full-screen view area with the dock at the side.
+A larger percent reports a smaller screen, so CarPlay draws larger. The setting is read for each answer, so a change
+applies at the next CarPlay connection. At 100% `/info` is left as DiPO built it. If this patch does not fit a unit's
+library, the core patch is installed alone and CarPlay is not scaled.
 
 Android Auto uses the same stops. The wide offer is 1920×720 at 240 dpi. 100% leaves that density
 alone, and a larger percent raises it. `HKMC_GPM` reads it when it offers a video size, for both transports.

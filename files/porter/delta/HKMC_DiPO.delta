@@ -968,7 +968,7 @@ N Lepp/CarPlayScale; epp/CarPlayScale.smali 309
 .method public static factor()D
     .registers 2
 
-    sget-wide v0, Lepp/CarPlayScale;->F:D
+    sget-wide v0, Lepp/CarPlayScale;->STOCK:D
 
     return-wide v0
 .end method

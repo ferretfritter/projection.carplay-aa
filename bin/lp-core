@@ -1,0 +1,21 @@
+#!/system/bin/sh
+# LivePatch exec tool for libCarPlayCore: lp-core core <in> <out>. The package's core patch, then CarPlay Scale's screen
+# description on top. If that second part doesn't fit this unit's library, the core patch alone is used, so wireless
+# CarPlay still installs. Exit 10 = <in> already has both.
+[ $# -eq 3 ] && shift
+in="$1"; out="$2"; t="$out.core"
+./bin/lp-lib core "$in" "$t"
+rc=$?
+case $rc in 0) from=$t ;; 10) from=$in ;; *) rm -f "$t"; exit $rc ;; esac
+./bin/livepatch-screen check "$from"
+s=$?
+if [ $s -eq 0 ] && ./bin/livepatch-screen apply "$from" "$out"; then
+    ./bin/livepatch-screen check "$out"
+    [ $? -eq 10 ] && ./bin/livepatch check "$out" core >/dev/null 2>&1
+    if [ $? -eq 10 ]; then rm -f "$t"; exit 0; fi
+fi
+[ $rc -eq 10 ] && { rm -f "$out"; [ $s -eq 10 ] || echo "CarPlay Scale: the screen description does not fit this library; left out"; exit 10; }
+[ $s -eq 10 ] || echo "CarPlay Scale: the screen description does not fit this library; left out"
+cat "$t" > "$out" || exit 1
+rm -f "$t"
+exit 0

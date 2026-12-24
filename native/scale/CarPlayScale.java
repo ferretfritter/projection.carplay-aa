@@ -20,7 +20,8 @@ public final class CarPlayScale {
     private CarPlayScale() {}
 
     public static double factor() {
-        return F;
+        // CarPlay is scaled in /info now (native/livepatch/screen); scaling the width here too would apply it twice
+        return STOCK;
     }
 
     /** Global uses scale_global. Otherwise, or when that line is missing, the phone's own index. */

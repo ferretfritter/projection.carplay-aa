@@ -39,10 +39,10 @@ postuninstall=scripts/postun.sh
 ; - DiPO: split screen streams CarPlay 1280 wide on wireless too (e/a/i.mU dropped its isSupportWirelessCarPlay
 ;   gate). The feature comes from wireless.projection on these wired-only units; the wireless branch kept 1920 while
 ;   the view and the declared physical width were split-sized, so touches were off.
-; - DiPO: wide-screen physical width (e/a/i.nb) was multiplied by (double) 0.67f, the 1280-of-1920
-;   picture. Custom Scaling replaces that constant. 100% keeps 0.67. 70% to 130% in steps of 10 scale
-;   it (epp/CarPlayScale). nb() is not the wireless branch (that was mU). Wired and wireless both read
-;   it once, when DiPO starts.
+; - CarPlay Scale (bin/lp-core, bin/livepatch-screen, native/livepatch/screen): DiPO's /info answer reports the main
+;   display's physical width and height times 100 / percent, with one full-screen viewArea (dock at the side), 70% to
+;   130% in steps of 10, read for each answer. 100% leaves /info as built. epp/CarPlayScale (e/a/i.nb, the 1280-of-1920
+;   width) stays at the stock 0.67 so the scale is not applied twice.
 ; - DiPO: the iAP2 Now Playing, call state and telephony updates were started only for USB sessions (e/b.e(I) skips
 ;   Wireless, on every corpus build, Korean factory-wireless ones too), so a wireless session showed "Apple CarPlay
 ;   is running" with no song. When a wireless session starts (e/m.onSessionStarted), e/b.nemNowPlaying stops and
@@ -145,7 +145,7 @@ pack=files/porter
 [patch.6]
 target=/system/lib/libCarPlayCore.so
 engine=exec
-tool=bin/lp-lib
+tool=bin/lp-core
 args=core
 stop=com.daudio.app.dipo
 
